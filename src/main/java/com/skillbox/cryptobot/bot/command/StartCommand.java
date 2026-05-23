@@ -1,5 +1,7 @@
 package com.skillbox.cryptobot.bot.command;
 
+import com.skillbox.cryptobot.entity.User;
+import com.skillbox.cryptobot.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,8 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 @Slf4j
 public class StartCommand implements IBotCommand {
 
+    private UserRepository userRepository;
+
     @Override
     public String getCommandIdentifier() {
         return "start";
@@ -30,6 +34,19 @@ public class StartCommand implements IBotCommand {
 
     @Override
     public void processMessage(AbsSender absSender, Message message, String[] arguments) {
+
+        Long chatId = message.getChatId();
+
+
+        if(!userRepository.existsByTelegramId(chatId)) {
+            User newUser = new User();
+            newUser.setTelegramId(chatId);
+            newUser.setSubscribePrice(null);
+
+            userRepository.save(newUser);
+            log.info("Зарегистрирован новый пользователь: {}", chatId);
+        }
+
         SendMessage answer = new SendMessage();
         answer.setChatId(message.getChatId());
 
@@ -37,11 +54,15 @@ public class StartCommand implements IBotCommand {
                 Привет! Данный бот помогает отслеживать стоимость биткоина.
                 Поддерживаемые команды:
                  /get_price - получить стоимость биткоина
+                 /subscribe [число] - подписаться к цену
+                 /get_subscription - моя подписка
+                 /unsubscribe - отменить подписку
                 """);
         try {
             absSender.execute(answer);
         } catch (TelegramApiException e) {
-            log.error("Error occurred in /start command", e);
+            log.error("Возникла ошибка в /start методе", e);
         }
     }
+
 }

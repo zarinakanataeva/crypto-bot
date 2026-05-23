@@ -38,7 +38,7 @@ public class GetPriceCommand implements IBotCommand {
             answer.setText("Текущая цена биткоина " + TextUtil.toString(service.getBitcoinPrice()) + " USD");
             absSender.execute(answer);
         } catch (Exception e) {
-            log.error("Ошибка возникла /get_price методе", e);
+            log.error("Ошибка возникла в /get_price методе", e);
         }
     }
 }
